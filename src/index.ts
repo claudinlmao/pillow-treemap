@@ -5,8 +5,8 @@
  * @packageDocumentation
  */
 
-export { PillowTreemap, formatBytes, clampSpan, rowShift, sanitizeRoot } from './treemap'
-export type { TreemapNode, TreemapOptions, ColorMode, ShadeStyle } from './treemap'
+export { PillowTreemap, formatBytes, clampSpan, rowShift, sanitizeRoot, leafLabelLayout, fitText } from './treemap'
+export type { TreemapNode, TreemapOptions, ColorMode, ShadeStyle, LabelAlign } from './treemap'
 
 export {
   THEMES, DEFAULT_THEME, CATEGORY_KEYS,

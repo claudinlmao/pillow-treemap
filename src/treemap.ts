@@ -21,8 +21,10 @@ import { clampSpan, bumpSurface, paintPillow, paintBevel } from './shade'
 import { rowShift, aspectPenalty } from './squarify'
 import { sanitizeRoot } from './sanitize'
 import { formatBytes } from './format'
+import { leafLabelLayout, fitText, type LabelAlign } from './labels'
 
-export { clampSpan, rowShift, sanitizeRoot, formatBytes }
+export { clampSpan, rowShift, sanitizeRoot, formatBytes, leafLabelLayout, fitText }
+export type { LabelAlign }
 
 // ─── Public node shape ──────────────────────────────────────────────────────
 
@@ -73,6 +75,8 @@ export interface TreemapOptions<T extends TreemapNode = TreemapNode> {
   shading?: ShadeStyle
   /** In `folder-file` mode, paint a small per-category corner tag on file tiles (default false). */
   accentTags?: boolean
+  /** Leaf-tile label position: `top-left` (default) or `center` of the tile. */
+  labelAlign?: LabelAlign
   /** Animate fade-in on data change and the hover glow (default true). */
   animate?: boolean
 }
@@ -131,6 +135,7 @@ export class PillowTreemap<T extends TreemapNode = TreemapNode> {
   private colorMode: ColorMode
   private shading: ShadeStyle
   private accentTags: boolean
+  private labelAlign: LabelAlign
   private animate: boolean
 
   // animation state
@@ -190,6 +195,7 @@ export class PillowTreemap<T extends TreemapNode = TreemapNode> {
     this.colorMode = options.colorMode ?? 'category'
     this.shading = options.shading ?? 'ridge'
     this.accentTags = options.accentTags ?? false
+    this.labelAlign = options.labelAlign ?? 'top-left'
     this.animate = options.animate ?? true
 
     this.applyTheme(options.theme ?? DEFAULT_THEME)
@@ -245,6 +251,14 @@ export class PillowTreemap<T extends TreemapNode = TreemapNode> {
     this.scheduleRender()
   }
   getAccentTags(): boolean { return this.accentTags }
+
+  /** Place leaf labels in the tile's top-left corner or its centre. Repaints; no relayout. */
+  setLabelAlign(align: LabelAlign) {
+    if (align === this.labelAlign) return
+    this.labelAlign = align
+    this.scheduleRender()
+  }
+  getLabelAlign(): LabelAlign { return this.labelAlign }
 
   /** Enable/disable fade-in + hover-glow animation. */
   setAnimate(on: boolean) {
@@ -672,26 +686,29 @@ export class PillowTreemap<T extends TreemapNode = TreemapNode> {
             const fs = Math.min(11 * dpr, hh - 5)
             ctx.font = `600 ${fs}px ${geom.fontFamily}`
             ctx.fillStyle = this.labelColor(n.x0 + w / 2, n.y0 + hh / 2, n.rgb)
-            ctx.fillText(`${n.node.name}  ${formatBytes(n.node.value)}`, n.x0 + 4 * dpr, n.y0 + hh / 2, w - 8 * dpr)
+            const fit = (t: string) => fitText(m => ctx.measureText(m).width, t, w - 8 * dpr)
+            ctx.fillText(fit(`${n.node.name}  ${formatBytes(n.node.value)}`), n.x0 + 4 * dpr, n.y0 + hh / 2)
           }
           draw(n.children)
-        } else if (w > 36 * dpr && h > 14 * dpr) {
-          const fs = Math.min(10 * dpr, h * 0.45)
-          ctx.font = `${fs}px ${geom.fontFamily}`
+        } else {
+          const L = leafLabelLayout(n.x0, n.y0, w, h, dpr, this.labelAlign)
+          if (L.mode === 'none') continue
           const color = this.labelColor(n.x0 + w / 2, n.y0 + h / 2, n.rgb)
+          const dim = color.startsWith('rgba(0') ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.72)'
+          const fit = (t: string) => fitText(m => ctx.measureText(m).width, t, L.maxW)
+          const size = n.node.value > 0 ? formatBytes(n.node.value) : ''
+          ctx.textAlign = L.textAlign
+          ctx.font = `${L.nameFs}px ${geom.fontFamily}`
           ctx.fillStyle = color
-          const name = n.node.name.length > 22 ? n.node.name.slice(0, 20) + '…' : n.node.name
-          // Leaf tiles (files and unexpanded dirs): size on a second line when the tile
-          // is tall enough, disk-explorer-style.
-          if (h > 28 * dpr && n.node.value > 0) {
-            ctx.fillText(name, n.x0 + 3 * dpr, n.y0 + h * 0.36, w - 6 * dpr)
-            const sizeFs = Math.min(9 * dpr, h * 0.30)
-            ctx.font = `${sizeFs}px ${geom.fontFamily}`
-            ctx.fillStyle = color.startsWith('rgba(0') ? 'rgba(0,0,0,0.48)' : 'rgba(255,255,255,0.58)'
-            ctx.fillText(formatBytes(n.node.value), n.x0 + 3 * dpr, n.y0 + h * 0.68, w - 6 * dpr)
+          if (L.mode === 'two') {
+            ctx.fillText(fit(n.node.name), L.x, L.nameY)
+            ctx.font = `${L.sizeFs}px ${geom.fontFamily}`
+            ctx.fillStyle = dim
+            ctx.fillText(fit(size), L.x, L.sizeY)
           } else {
-            ctx.fillText(name, n.x0 + 3 * dpr, n.y0 + h / 2, w - 6 * dpr)
+            ctx.fillText(fit(size ? `${n.node.name}  ${size}` : n.node.name), L.x, L.nameY)
           }
+          ctx.textAlign = 'left'
         }
       }
     }

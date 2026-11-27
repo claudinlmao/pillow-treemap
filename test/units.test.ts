@@ -542,3 +542,47 @@ test('file leaf tiles tall enough get a size line under the name', () => {
   assert.ok(texts.includes(formatBytes(2_000_000_000)), `file size drawn (got ${JSON.stringify(texts)})`)
   assert.ok(texts.includes(formatBytes(1_000_000_000)), `second file size drawn (got ${JSON.stringify(texts)})`)
 })
+
+// ─── leaf labels ──────────────────────────────────────────────────────────────
+
+import { leafLabelLayout, fitText } from '../src/index'
+
+test('leafLabelLayout: name and size form one tight block however tall the tile is', () => {
+  for (const h of [40, 200, 900]) {
+    const L = leafLabelLayout(0, 0, 200, h, 1, 'top-left')
+    assert.equal(L.mode, 'two')
+    assert.ok(L.sizeY - L.nameY <= 12, `gap ${L.sizeY - L.nameY} at h=${h}`)
+    assert.ok(L.nameY < 20, 'top-left block hugs the top edge')
+  }
+})
+
+test('leafLabelLayout: center puts the block in the middle of the tile, both axes', () => {
+  const L = leafLabelLayout(100, 50, 200, 300, 1, 'center')
+  assert.equal(L.mode, 'two')
+  assert.equal(L.textAlign, 'center')
+  assert.equal(L.x, 200)
+  assert.ok(Math.abs((L.nameY + L.sizeY) / 2 - 200) < 2, `block mid ${(L.nameY + L.sizeY) / 2}`)
+})
+
+test('leafLabelLayout: short tile falls back to one line that still carries the size', () => {
+  const L = leafLabelLayout(0, 0, 200, 18, 1, 'center')
+  assert.equal(L.mode, 'one')
+  assert.equal(L.nameY, 9)
+})
+
+test('leafLabelLayout: tiny tile draws nothing; thresholds scale with dpr', () => {
+  assert.equal(leafLabelLayout(0, 0, 25, 100, 1, 'top-left').mode, 'none')
+  assert.equal(leafLabelLayout(0, 0, 100, 10, 1, 'top-left').mode, 'none')
+  assert.equal(leafLabelLayout(0, 0, 50, 50, 2, 'top-left').mode, 'none')   // 25x25 CSS px
+  assert.equal(leafLabelLayout(0, 0, 100, 100, 2, 'top-left').mode, 'two')
+})
+
+test('fitText truncates with an ellipsis to fit, never exceeds maxW', () => {
+  const m = (s: string) => s.length * 5
+  assert.equal(fitText(m, 'short', 100), 'short')
+  const out = fitText(m, 'a-very-long-folder-name', 50)
+  assert.ok(out.endsWith('…'))
+  assert.ok(m(out) <= 50)
+  assert.equal(fitText(m, 'abc', 3), '')
+  assert.equal(fitText(m, 'abc', 0), '')
+})

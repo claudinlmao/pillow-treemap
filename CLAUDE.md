@@ -30,6 +30,7 @@ npm run typecheck    # tsc --noEmit
 | `src/squarify.ts` | Row-shift and aspect-penalty math for the squarified layout |
 | `src/sanitize.ts` | Input tree guard (`sanitizeRoot`) |
 | `src/format.ts` | `formatBytes` |
+| `src/labels.ts` | Leaf label placement (`leafLabelLayout`) and ellipsis truncation (`fitText`) |
 | `src/themes.ts` | 7 themes (Catppuccin Mocha, Nord, Tokyo Night, Latte, Carbon, Rosé Pine Dawn, Manila) |
 | `src/categories.ts` | File extension → category (video/audio/images/code/docs/archives/executables/other) |
 
@@ -45,6 +46,7 @@ npm run typecheck    # tsc --noEmit
 - **Color modes:** `'category'` (by extension) or `'folder-file'` (two-tone disk-explorer look)
 - **Pillow styles:** `'ridge'` (smooth per-pixel) or `'bevel'` (crisp lit/shadowed edges)
 - **Luminance-aware labels:** auto-switch text color for readability
+- **Leaf labels:** name and size are one tight block (size dimmer, below the name); a tile too short for two lines shows `name  size` on one line. Text is ellipsis-truncated, never squashed.
 - Generic over node type: `PillowTreemap<T extends { name, value, children?, path? }>`
 
 ## API Reference
@@ -62,6 +64,7 @@ npm run typecheck    # tsc --noEmit
 | `setColorMode(mode)` | `(mode: ColorMode) => void` | `'category'` or `'folder-file'` |
 | `setShading(s)` | `(s: ShadeStyle) => void` | `'ridge'` or `'bevel'` |
 | `setAccentTags(v)` | `(v: boolean) => void` | Per-type corner tags in `folder-file` mode |
+| `setLabelAlign(a)` | `(a: LabelAlign) => void` | Leaf labels at `'top-left'` (default) or `'center'` of the tile |
 | `onHover` | `((node, x, y) => void) \| null` | Pointer moves over a tile |
 | `onExpand` | `((node) => void) \| null` | Single-click on a directory |
 | `onOpenFile` | `((path, node) => void) \| null` | Double-click on a file |
@@ -103,11 +106,13 @@ interface TreemapOptions<T> {
   colorMode?: ColorMode
   shading?: ShadeStyle
   accentTags?: boolean
+  labelAlign?: LabelAlign  // 'top-left' (default) | 'center'
   animate?: boolean
 }
 
 type ColorMode    = 'category' | 'folder-file'
 type ShadeStyle = 'ridge' | 'bevel'
+type LabelAlign = 'top-left' | 'center'
 type CategoryKey  = 'video' | 'audio' | 'images' | 'code' | 'docs' | 'archives' | 'executables' | 'other'
 ```
 
