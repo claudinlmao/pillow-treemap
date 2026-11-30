@@ -1,7 +1,7 @@
 {
   "name": "pillow-treemap",
   "version": "0.1.0",
-  "description": "Zero-dependency, framework-agnostic pillow treemap for HTML canvas: disk-explorer-style folder/file tiles with bevel or ridged shading, and 7 switchable themes (Catppuccin Mocha, Nord, Tokyo Night, Carbon, Clean Light, Rosé Pine Dawn, Manila).",
+  "description": "Zero-dependency, framework-agnostic pillow treemap for HTML canvas: folder/file two-tone tiles with bevel or ridged shading, and 7 switchable themes (Catppuccin Mocha, Nord, Tokyo Night, Carbon, Clean Light, Rosé Pine Dawn, Manila).",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

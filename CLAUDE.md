@@ -43,7 +43,7 @@ npm run typecheck    # tsc --noEmit
 
 - **Pillow shading:** quadratic height surface `h(x,y) = ax·x² + bx·x + ay·y² + by·y` per van Wijk & van de Wetering, "Cushion Treemaps" (InfoVis 1999)
 - **Squarified layout:** near-square tiles (Bruls et al. 2000)
-- **Color modes:** `'folder-file'` (default, two-tone disk-explorer look) or `'category'` (by extension)
+- **Color modes:** `'folder-file'` (default, two-tone folder/file look) or `'category'` (by extension)
 - **Pillow styles:** `'bevel'` (default, crisp lit/shadowed edges) or `'ridge'` (smooth per-pixel)
 - **Defaults:** Catppuccin Mocha + folder-file + bevel + centred labels; README images come from `scripts/screenshots.mjs` (run after `npm run demo:build`)
 - **Luminance-aware labels:** auto-switch text color for readability

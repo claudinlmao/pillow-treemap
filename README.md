@@ -5,7 +5,7 @@
 A zero-dependency, framework-agnostic **pillow treemap** renderer for the HTML
 canvas — with a built-in switchable **theme system**.
 
-Out of the box it renders a disk-explorer-style view: folders and files in two tones,
+Out of the box it renders a classic disk-explorer view: folders and files in two tones,
 crisp bevelled tiles and centred labels, on a dark Catppuccin Mocha theme. A smoother
 ridged-pillow style and per-extension colours are one option away. This implementation does squarified layout (Bruls et al. 2000)
 and per-pixel lighting via `ImageData` — no SVG, no chart library, no React.
@@ -23,7 +23,7 @@ centred labels) on the same synthetic-disk dataset. Switch at runtime with
 | ![Nord](docs/themes/nord.png) | ![Carbon](docs/themes/carbon.png) |
 | **Clean Light · *light*** | **Rosé Pine Dawn · *light*** |
 | ![Clean Light](docs/themes/clean-light.png) | ![Rosé Pine Dawn](docs/themes/rose-pine-dawn.png) |
-| **Manila · *light* — disk-explorer homage** | |
+| **Manila · *light*** | |
 | ![Manila](docs/themes/manila.png) | |
 
 For files tinted by extension instead, use `colorMode: 'category'`; for the smooth
@@ -41,14 +41,14 @@ Both demos share one source (`demo/`) and include a **theme switcher** (all 7 th
 - **One file, zero deps.** Pure TypeScript + the 2D canvas context.
 - **Bring any framework — or none.** Hand it a `<canvas>` and a tree.
 - **Squarified layout** with stable, near-square tiles and depth-decaying ridges.
-- **Two color modes** — a disk-explorer-style *folder/file* two-tone (default: one color
+- **Two color modes** — a *folder/file* two-tone (default: one color
   for folders, one for files), or files colored by extension *category*.
-- **Two pillow styles** — a crisp disk-explorer-style *bevel* (default), or a smooth
+- **Two pillow styles** — a crisp *bevel* (default), or a smooth
   per-pixel *ridge*.
 - **Two label positions** — centred in the tile (default) or top-left.
 - **Hover glow, fade-in animation, and per-type accent tags** for a cute, crisp finish.
 - **7 built-in themes** (Catppuccin Mocha, Clean Light, Nord, Tokyo Night,
-  Rosé Pine Dawn, Carbon, and **Manila** — a disk-explorer homage) + a `Theme`
+  Rosé Pine Dawn, Carbon, and **Manila** — warm manila folders) + a `Theme`
   type to author your own.
 - **System-aware theming** (`prefers-color-scheme`) and CSS-variable projection
   for surrounding DOM chrome.
@@ -167,7 +167,7 @@ tm.setColorMode('category')      // files tinted by extension
 tm.setShading('ridge')           // smooth ridged pillows
 tm.setLabelAlign('top-left')     // labels in the tile corner
 tm.setAccentTags(true)           // per-type corner tags on files
-tm.setTheme(getTheme('Manila')!) // disk-explorer-style palette
+tm.setTheme(getTheme('Manila')!) // warm manila-folder palette
 ```
 
 `PillowTreemap<T>` is generic over your node type — `T` must extend
@@ -218,10 +218,6 @@ courtesy to the original authors.
 The **Carbon** theme reproduces IBM Carbon palette values only. It is *not*
 affiliated with, sponsored by, or endorsed by IBM, and "IBM" and "Carbon" are
 trademarks of their respective owners.
-
-The **Manila** theme and the optional folder/file two-tone color mode are an
-independent visual homage to a classic disk explorer
- — no code or assets are taken from it.
 
 ## License
 

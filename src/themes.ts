@@ -44,7 +44,7 @@ export interface Theme {
   categories: Record<CategoryKey, string>
   /**
    * Two-tone fill for directory tiles, used when `colorMode: 'folder-file'`.
-   * disk-explorer convention: a warm "manila folder" tone. Ignored in the
+   * Classic disk-explorer convention: a warm "manila folder" tone. Ignored in the
    * default category color mode.
    */
   folder: string
@@ -137,7 +137,7 @@ export const THEMES: Theme[] = [
     surface: { ...TL, lightZ: 10, height: 0.60, scaleFactor: 0.78, ambient: 0.30 },
   },
   {
-    // disk-explorer homage: warm manila folders, soft-blue files, parchment ground.
+    // Warm manila folders, soft-blue files, parchment ground.
     name: 'Manila', mode: 'light',
     categories: {
       video: '#3f7fc4', audio: '#8e6fc9', images: '#4aa564', code: '#c9a227',

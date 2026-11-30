@@ -44,14 +44,14 @@ export interface TreemapNode {
 /**
  * How tiles are colored.
  * - `category`  — files by extension category, dirs by a depth-cycled palette.
- * - `folder-file` — disk-explorer two-tone: one color for all folders, one for all files (default).
+ * - `folder-file` — two-tone: one color for all folders, one for all files (default).
  */
 export type ColorMode = 'category' | 'folder-file'
 
 /**
  * Surface shading style.
  * - `ridge` — smooth per-pixel van Wijk pillow.
- * - `bevel` — crisp disk-explorer-style flat fill with lit/shadowed edges (default).
+ * - `bevel` — crisp flat fill with lit/shadowed edges (default).
  */
 export type ShadeStyle = 'ridge' | 'bevel'
 
@@ -626,7 +626,7 @@ export class PillowTreemap<T extends TreemapNode = TreemapNode> {
     ctx.restore()
   }
 
-  /** disk-explorer-style per-category corner tag on file tiles (folder-file mode). */
+  /** Per-category corner tag on file tiles (folder-file mode). */
   private drawAccents(nodes: PlacedTile<T>[]) {
     const ctx = this.ctx
     const draw = (nodes: PlacedTile<T>[]) => {

@@ -66,7 +66,7 @@ export function paintPillow(
 }
 
 /**
- * disk-explorer-style bevel: a flat color fill with a lit top/left edge and a
+ * Bevel style: a flat color fill with a lit top/left edge and a
  * shadowed bottom/right edge. Crisp and cheap — no per-pixel normal math.
  * `depth` darkens nested tiles slightly so hierarchy still reads in two-tone mode.
  */

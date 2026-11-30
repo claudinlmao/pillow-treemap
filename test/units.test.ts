@@ -84,7 +84,7 @@ test('theme names are unique', () => {
   assert.equal(new Set(names).size, names.length, 'duplicate theme name')
 })
 
-test('Manila  theme is registered with two-tone colors', () => {
+test('Manila theme is registered with two-tone colors', () => {
   const m = getTheme('Manila')
   assert.ok(m, 'Manila theme exists')
   // two-tone fills must differ so folders and files are visually distinct
@@ -523,7 +523,7 @@ test('constructor throws a descriptive error when getContext returns null', () =
   )
 })
 
-// ─── Leaf size labels (disk-explorer look) ────────────────────────────────────────
+// ─── Leaf size labels (two-line look) ────────────────────────────────────────
 //
 // Every leaf tile big enough for two lines shows its size under the name, files
 // included (it used to be unexpanded folders only).
