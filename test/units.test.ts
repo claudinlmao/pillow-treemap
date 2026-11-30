@@ -5,7 +5,7 @@ import {
   THEMES, DEFAULT_THEME, CATEGORY_KEYS,
   getTheme, resolveSystemThemeName,
   hexToRgb, luminance, categoryForName, formatBytes,
-  PillowTreemap, clampSpan, rowShift, sanitizeRoot,
+  PillowTreemap, clampSpan, rowShift, rowArea, sanitizeRoot,
   type CategoryKey, type TreemapNode,
 } from '../src/index'
 
@@ -310,6 +310,20 @@ test('rowShift computes the normal share along the longer side', () => {
   assert.deepEqual(rowShift(25, 100, 800, 600), { dx: 0.25 * 800, dy: 0 })
   // Tall region (vW < vH): advance along y.
   assert.deepEqual(rowShift(25, 100, 400, 600), { dx: 0, dy: 0.25 * 600 })
+})
+
+// Same bug class in flushRow: the row's area was `(rowSum / remainingTotal) * vArea`
+// with no guard, so a drained remainingTotal gave an Infinity/NaN strip width.
+test('rowArea stays finite and fills the free area when remainingTotal is drained', () => {
+  assert.equal(rowArea(5, 0, 1000), 1000, 'zero remainingTotal: row takes the rest')
+  assert.equal(rowArea(5, -1e-12, 1000), 1000, 'negative drift: row takes the rest')
+  assert.equal(rowArea(5, 4.9999999, 1000), 1000, 'row larger than remaining (drift): never above vArea')
+  assert.equal(rowArea(5, 5, 0), 0, 'empty free area')
+})
+
+test('rowArea gives the normal proportional share', () => {
+  assert.equal(rowArea(25, 100, 1000), 250)
+  assert.equal(rowArea(0, 100, 1000), 0)
 })
 
 interface InspectableLayoutNode {

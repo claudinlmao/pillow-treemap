@@ -18,12 +18,12 @@ import {
 } from './themes'
 import { categoryForName } from './categories'
 import { clampSpan, bumpSurface, paintPillow, paintBevel } from './shade'
-import { rowShift, aspectPenalty } from './squarify'
+import { rowShift, rowArea, aspectPenalty } from './squarify'
 import { sanitizeRoot } from './sanitize'
 import { formatBytes } from './format'
 import { leafLabelLayout, fitText, type LabelAlign } from './labels'
 
-export { clampSpan, rowShift, sanitizeRoot, formatBytes, leafLabelLayout, fitText }
+export { clampSpan, rowShift, rowArea, sanitizeRoot, formatBytes, leafLabelLayout, fitText }
 export type { LabelAlign }
 
 // ─── Public node shape ──────────────────────────────────────────────────────
@@ -432,11 +432,12 @@ export class PillowTreemap<T extends TreemapNode = TreemapNode> {
       const vW = cx1 - vx0, vH = cy1 - vy0
       if (vW <= 0 || vH <= 0) return
       const vArea = vW * vH
-      const rowArea = (rowSum / remainingTotal) * vArea
+      // Guarded like rowShift: a drained remainingTotal would make this Infinity/NaN.
+      const area = rowArea(rowSum, remainingTotal, vArea)
       const horizontal = vW >= vH
 
       let off = horizontal ? vy0 : vx0
-      const strip = horizontal ? rowArea / vH : rowArea / vW
+      const strip = horizontal ? area / vH : area / vW
 
       for (let r = 0; r < row.length; r++) {
         const rn = row[r]

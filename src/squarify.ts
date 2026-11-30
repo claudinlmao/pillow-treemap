@@ -3,6 +3,18 @@
 // ─── Squarify worst-ratio ─────────────────────────────────────────────────────
 
 /**
+ * Area a flushed row occupies: its share `rowSum / remainingTotal` of the free
+ * area. If `remainingTotal` has drifted to 0 or below, or the row is all that is
+ * left, the row takes the whole free area instead of Infinity/NaN.
+ * Always finite and within [0, vArea].
+ */
+export function rowArea(rowSum: number, remainingTotal: number, vArea: number): number {
+  if (!(vArea > 0)) return 0
+  if (!(remainingTotal > 0) || rowSum >= remainingTotal) return vArea
+  return Math.max(0, (rowSum / remainingTotal) * vArea)
+}
+
+/**
  * Compute how far the "free" corner advances after a row is flushed in squarify.
  * The free area shrinks by the row's share `rowSum / remainingTotal` along its
  * longer side. If `remainingTotal` has drifted to 0 (or below) via floating-point

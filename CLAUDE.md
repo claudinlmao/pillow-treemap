@@ -27,7 +27,7 @@ npm run typecheck    # tsc --noEmit
 |------|---------|
 | `src/treemap.ts` | Core class: squarified layout, render pipeline, mouse interaction |
 | `src/shade.ts` | Ridge-surface accumulation + per-pixel ridge/bevel painters |
-| `src/squarify.ts` | Row-shift and aspect-penalty math for the squarified layout |
+| `src/squarify.ts` | Row-shift, row-area and aspect-penalty math for the squarified layout (drift-guarded) |
 | `src/sanitize.ts` | Input tree guard (`sanitizeRoot`) |
 | `src/format.ts` | `formatBytes` |
 | `src/labels.ts` | Leaf label placement (`leafLabelLayout`) and ellipsis truncation (`fitText`) |
@@ -83,6 +83,8 @@ npm run typecheck    # tsc --noEmit
 | `applyThemeVars(theme)` | Projects theme colors onto CSS variables on `<html>` |
 | `categoryForName(filename)` | Maps a filename to a `CategoryKey` |
 | `formatBytes(n)` | Formats a byte count to human-readable string |
+| `clampSpan(lo, hi, size)` | Rounds a tile edge pair to pixels, clamped to `[0, size]` |
+| `rowShift(rowSum, remaining, w, h)` / `rowArea(rowSum, remaining, area)` | Drift-guarded squarify arithmetic; always finite |
 | `hexToRgb(hex)` | Parse hex color → `[r, g, b]` (0–255) |
 | `luminance(r, g, b)` | Relative luminance for WCAG contrast checks |
 
@@ -142,46 +144,13 @@ import { THEMES } from 'pillow-treemap'
 THEMES.forEach(t => console.log(t.name, t.isDark ? 'dark' : 'light'))
 ```
 
-## Known Issues
+## Robustness guards
 
-### HIGH — NaN propagation in squarify strip advance (`treemap.ts` ~561)
+- **Squarify drift:** `rowShift()` and `rowArea()` (`src/squarify.ts`) guard `rowSum / remainingTotal` when floating-point drift drains the total to 0 or below, so tile coordinates stay finite on huge trees full of near-zero leaves.
+- **Canvas edge:** `clampSpan()` (`src/shade.ts`) clamps each tile's pixel span to the canvas, so the bevel/ridge painters never write past the `ImageData` buffer.
+- **No 2D context:** the constructor throws a readable `pillow-treemap: failed to get a 2D rendering context...` error (canvas already bound to WebGL, or 2D unavailable) instead of a null dereference.
 
-When `remainingTotal` reaches zero before all nodes are placed (can happen with very large datasets where floating-point rounding drains the running total early), the advance expression `rowSum / remainingTotal` produces `Infinity` or `NaN`, corrupting all subsequent tile coordinates.
-
-**Guard (not yet applied):**
-```ts
-// treemap.ts ~561, inside the else branch of aspectPenalty comparison
-if (remainingTotal > 0) {
-  if (vW >= vH) vx0 += (rowSum / remainingTotal) * vW
-  else          vy0 += (rowSum / remainingTotal) * vH
-}
-```
-
-Symptom: tiles disappear or render at 0,0 for subtrees with many near-zero-value leaves.
-
-### HIGH — `ImageData` out-of-bounds write (`shade.ts` `paintPillow` / `paintBevel`)
-
-`px1 = Math.round(x1)` can exceed `canvasWidth` when a tile's right edge is a fraction above a pixel boundary — `Math.round(canvasWidth - 0.4)` still equals `canvasWidth`. The inner loop then writes beyond the `ImageData` buffer, causing a `RangeError` in strict environments and silent corruption in others.
-
-**Fix (not yet applied):**
-```ts
-// shade.ts: paintPillow and paintBevel
-const px1 = Math.min(canvasWidth, Math.round(x1))
-const py1 = Math.min(canvasHeight, Math.round(y1))
-```
-`canvasWidth`/`canvasHeight` must be threaded into both draw functions from the `render()` call site.
-
-### MEDIUM — `getContext('2d')` non-null assert crash
-
-`const ctx = canvas.getContext('2d')!` throws `TypeError: Cannot read properties of null` when:
-- Canvas is already bound to a WebGL context (cannot create a 2d context on the same element)
-- Low-memory Safari silently returns `null`
-
-**Mitigation (not yet applied):** add a null check and emit a developer-readable error:
-```ts
-const ctx = canvas.getContext('2d')
-if (!ctx) throw new Error('[pillow-treemap] Failed to get 2d context — canvas may already have a WebGL context')
-```
+Regression tests for all three live in `test/units.test.ts`.
 
 ## Debug
 
