@@ -1,7 +1,7 @@
 /**
  * Interactive demo for pillow-treemap.
  *
- * Features: theme switcher (6 themes + auto), built-in sample datasets,
+ * Features: theme switcher (7 themes + auto), colour/pillow/label style controls, built-in sample datasets,
  * JSON import (file picker + drag-and-drop), breadcrumb drill navigation,
  * hover tooltip, and a "download sample" button.
  *
@@ -172,8 +172,8 @@ const tip = document.getElementById('tip') as HTMLDivElement
 const statusEl = document.getElementById('status') as HTMLSpanElement
 const crumbsEl = document.getElementById('crumbs') as HTMLElement
 
-// Default to the disk-explorer look: folder/file two-tone + crisp bevel + Manila theme.
-const tm = new PillowTreemap<DemoNode>(canvas, { isDir, colorMode: 'folder-file', shading: 'bevel' })
+// Library defaults: Catppuccin Mocha, folder/file two-tone, crisp bevel, centred labels.
+const tm = new PillowTreemap<DemoNode>(canvas, { isDir })
 
 let current: DemoNode = syntheticDisk()
 
@@ -269,6 +269,8 @@ window.matchMedia('(prefers-color-scheme: dark)')
 const colorModeSel = document.getElementById('colorMode') as HTMLSelectElement
 const shadeSel = document.getElementById('shading') as HTMLSelectElement
 const accentChk = document.getElementById('accent') as HTMLInputElement
+const labelSel = document.getElementById('labelAlign') as HTMLSelectElement
+labelSel.addEventListener('change', () => tm.setLabelAlign(labelSel.value as 'center' | 'top-left'))
 colorModeSel.addEventListener('change', () => {
   tm.setColorMode(colorModeSel.value as 'category' | 'folder-file')
   renderLegend()
@@ -326,9 +328,10 @@ function setStatus(msg: string, isErr = false) { statusEl.textContent = msg; sta
 function escapeHtml(s: string) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!)) }
 
 // ─── Boot ──────────────────────────────────────────────────────────────────────
-// Reflect the disk-explorer defaults in the controls, then apply the Manila theme.
-colorModeSel.value = 'folder-file'
-shadeSel.value = 'bevel'
-themeSel.value = 'Manila'
-setTheme('Manila')
+// Reflect the library defaults in the controls (read back, not hardcoded).
+colorModeSel.value = tm.getColorMode()
+shadeSel.value = tm.getShading()
+labelSel.value = tm.getLabelAlign()
+themeSel.value = 'Catppuccin Mocha'
+setTheme('Catppuccin Mocha')
 load(current, 'Synthetic disk (C:)', SAMPLES['Synthetic disk (C:)'])

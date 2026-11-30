@@ -5,15 +5,15 @@
 A zero-dependency, framework-agnostic **pillow treemap** renderer for the HTML
 canvas — with a built-in switchable **theme system**.
 
-Each tile is shaded as a
-ridged surface so the directory hierarchy reads as nested 3-D pillows instead of
-flat rectangles. This implementation does squarified layout (Bruls et al. 2000)
+Out of the box it renders a disk-explorer-style view: folders and files in two tones,
+crisp bevelled tiles and centred labels, on a dark Catppuccin Mocha theme. A smoother
+ridged-pillow style and per-extension colours are one option away. This implementation does squarified layout (Bruls et al. 2000)
 and per-pixel lighting via `ImageData` — no SVG, no chart library, no React.
 
 ## Themes
 
-All seven built-in themes, shown in **category** color mode (files tinted by
-extension) on the same synthetic-disk dataset. Switch at runtime with
+All seven built-in themes with the default look (folder/file two-tone, bevel shading,
+centred labels) on the same synthetic-disk dataset. Switch at runtime with
 `tm.setTheme(getTheme(name)!)`.
 
 | Catppuccin Mocha · *dark* | Tokyo Night · *dark* |
@@ -26,24 +26,26 @@ extension) on the same synthetic-disk dataset. Switch at runtime with
 | **Manila · *light* — disk-explorer homage** | |
 | ![Manila](docs/themes/manila.png) | |
 
-The folder/file two-tone look (`colorMode: 'folder-file'`) renders the same themes
-with one color for folders and one for files.
+For files tinted by extension instead, use `colorMode: 'category'`; for the smooth
+ridged-pillow surface, use `shading: 'ridge'`.
 
 ## Demo
 
 - **Live:** **[claudinlmao.github.io/pillow-treemap](https://claudinlmao.github.io/pillow-treemap)** — runs in the browser, no install.
 - **Offline:** grab [`pillow-treemap-demo.html`](https://github.com/claudinlmao/pillow-treemap/raw/main/pillow-treemap-demo.html) — a single self-contained file (engine inlined, ~25 KB). Download and double-click; it works from `file://` with no server.
 
-Both demos share one source (`demo/`) and include a **theme switcher** (all 6 themes + Auto/system), three sample datasets (synthetic disk, `node_modules` bloat, a non-file solar-system tree), drill-in zoom with breadcrumbs, and **drag-and-drop / "Import JSON"** so you can drop in your own tree. Native shape is `{ name, value, children }`, and the importer also adapts common disk-scan dumps (`size_bytes`/`size`/`bytes`, `node_type`/`is_dir`). Use **Download sample** to see the exact JSON shape.
+Both demos share one source (`demo/`) and include a **theme switcher** (all 7 themes + Auto/system), color / pillow / label style controls, three sample datasets (synthetic disk, `node_modules` bloat, a non-file solar-system tree), drill-in zoom with breadcrumbs, and **drag-and-drop / "Import JSON"** so you can drop in your own tree. Native shape is `{ name, value, children }`, and the importer also adapts common disk-scan dumps (`size_bytes`/`size`/`bytes`, `node_type`/`is_dir`). Use **Download sample** to see the exact JSON shape.
 
 ## Features
 
 - **One file, zero deps.** Pure TypeScript + the 2D canvas context.
 - **Bring any framework — or none.** Hand it a `<canvas>` and a tree.
 - **Squarified layout** with stable, near-square tiles and depth-decaying ridges.
-- **Two color modes** — color files by extension *category*, or a disk-explorer-style
-  *folder/file* two-tone (one color for folders, one for files).
-- **Two pillow styles** — smooth per-pixel *ridge*, or a crisp disk-explorer-style *bevel*.
+- **Two color modes** — a disk-explorer-style *folder/file* two-tone (default: one color
+  for folders, one for files), or files colored by extension *category*.
+- **Two pillow styles** — a crisp disk-explorer-style *bevel* (default), or a smooth
+  per-pixel *ridge*.
+- **Two label positions** — centred in the tile (default) or top-left.
 - **Hover glow, fade-in animation, and per-type accent tags** for a cute, crisp finish.
 - **7 built-in themes** (Catppuccin Mocha, Clean Light, Nord, Tokyo Night,
   Rosé Pine Dawn, Carbon, and **Manila** — a disk-explorer homage) + a `Theme`
@@ -103,9 +105,9 @@ tm.setData({
 tm.resize(canvas.clientWidth, canvas.clientHeight)
 ```
 
-A node is a **directory** when it has a non-empty `children` array. Files are
-colored by extension category; directories by a depth-cycled palette derived from
-the active theme.
+A node is a **directory** when it has a non-empty `children` array. By default
+folders and files each get one theme color; with `colorMode: 'category'` files are
+colored by extension and directories by a depth-cycled palette from the active theme.
 
 ## Theming
 
@@ -153,15 +155,17 @@ new PillowTreemap(canvas, {
   fontFamily: '…',             // label font
   isDir: (n) => n.kind === 'dir',          // custom directory predicate
   categoryForNode: (n) => 'code',          // custom color category
-  colorMode: 'category',                   // 'category' | 'folder-file'
-  shading: 'ridge',                   // 'ridge' | 'bevel'
+  colorMode: 'folder-file',                // default; or 'category'
+  shading: 'bevel',                        // default; or 'ridge'
+  labelAlign: 'center',                    // default; or 'top-left'
   accentTags: false,                       // folder-file: per-type corner tags
   animate: true,                           // fade-in + hover glow
 })
 
-// All four are also live setters (no rebuild of the tree):
-tm.setColorMode('folder-file')   // disk-explorer two-tone
-tm.setShading('bevel')      // crisp beveled tiles
+// All of these are also live setters (no rebuild of the tree):
+tm.setColorMode('category')      // files tinted by extension
+tm.setShading('ridge')           // smooth ridged pillows
+tm.setLabelAlign('top-left')     // labels in the tile corner
 tm.setAccentTags(true)           // per-type corner tags on files
 tm.setTheme(getTheme('Manila')!) // disk-explorer-style palette
 ```

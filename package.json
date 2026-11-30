@@ -1,7 +1,7 @@
 {
   "name": "pillow-treemap",
   "version": "0.1.0",
-  "description": "Zero-dependency, framework-agnostic pillow treemap for HTML canvas, with a built-in switchable theme system (Catppuccin, Nord, Tokyo Night, Rosé Pine, Carbon, Tailwind).",
+  "description": "Zero-dependency, framework-agnostic pillow treemap for HTML canvas: disk-explorer-style folder/file tiles with bevel or ridged shading, and 7 switchable themes (Catppuccin Mocha, Nord, Tokyo Night, Carbon, Clean Light, Rosé Pine Dawn, Manila).",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -24,6 +24,7 @@
     "dev": "vite",
     "demo": "vite",
     "demo:build": "node scripts/build-demo.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/units.test.ts",

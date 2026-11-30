@@ -31,7 +31,7 @@ npm run typecheck    # tsc --noEmit
 | `src/sanitize.ts` | Input tree guard (`sanitizeRoot`) |
 | `src/format.ts` | `formatBytes` |
 | `src/labels.ts` | Leaf label placement (`leafLabelLayout`) and ellipsis truncation (`fitText`) |
-| `src/themes.ts` | 7 themes (Catppuccin Mocha, Nord, Tokyo Night, Latte, Carbon, Rosé Pine Dawn, Manila) |
+| `src/themes.ts` | 7 themes (Catppuccin Mocha, Nord, Tokyo Night, Clean Light, Carbon, Rosé Pine Dawn, Manila) |
 | `src/categories.ts` | File extension → category (video/audio/images/code/docs/archives/executables/other) |
 
 **Data flow:**
@@ -43,8 +43,9 @@ npm run typecheck    # tsc --noEmit
 
 - **Pillow shading:** quadratic height surface `h(x,y) = ax·x² + bx·x + ay·y² + by·y` per van Wijk & van de Wetering, "Cushion Treemaps" (InfoVis 1999)
 - **Squarified layout:** near-square tiles (Bruls et al. 2000)
-- **Color modes:** `'category'` (by extension) or `'folder-file'` (two-tone disk-explorer look)
-- **Pillow styles:** `'ridge'` (smooth per-pixel) or `'bevel'` (crisp lit/shadowed edges)
+- **Color modes:** `'folder-file'` (default, two-tone disk-explorer look) or `'category'` (by extension)
+- **Pillow styles:** `'bevel'` (default, crisp lit/shadowed edges) or `'ridge'` (smooth per-pixel)
+- **Defaults:** Catppuccin Mocha + folder-file + bevel + centred labels; README images come from `scripts/screenshots.mjs` (run after `npm run demo:build`)
 - **Luminance-aware labels:** auto-switch text color for readability
 - **Leaf labels:** name and size are one tight block (size dimmer, below the name); a tile too short for two lines shows `name  size` on one line. Text is ellipsis-truncated, never squashed.
 - Generic over node type: `PillowTreemap<T extends { name, value, children?, path? }>`
@@ -61,10 +62,10 @@ npm run typecheck    # tsc --noEmit
 | `drillIn(node)` | `(node: T) => void` | Zoom into a directory node |
 | `drillOut()` | `() => void` | Pop one drill level |
 | `setTheme(theme)` | `(theme: Theme) => void` | Live theme switch — repaints, no layout recompute |
-| `setColorMode(mode)` | `(mode: ColorMode) => void` | `'category'` or `'folder-file'` |
-| `setShading(s)` | `(s: ShadeStyle) => void` | `'ridge'` or `'bevel'` |
+| `setColorMode(mode)` | `(mode: ColorMode) => void` | `'folder-file'` (default) or `'category'` |
+| `setShading(s)` | `(s: ShadeStyle) => void` | `'bevel'` (default) or `'ridge'` |
 | `setAccentTags(v)` | `(v: boolean) => void` | Per-type corner tags in `folder-file` mode |
-| `setLabelAlign(a)` | `(a: LabelAlign) => void` | Leaf labels at `'top-left'` (default) or `'center'` of the tile |
+| `setLabelAlign(a)` | `(a: LabelAlign) => void` | Leaf labels at `'center'` (default) or `'top-left'` of the tile |
 | `onHover` | `((node, x, y) => void) \| null` | Pointer moves over a tile |
 | `onExpand` | `((node) => void) \| null` | Single-click on a directory |
 | `onOpenFile` | `((path, node) => void) \| null` | Double-click on a file |
@@ -103,10 +104,10 @@ interface TreemapOptions<T> {
   fontFamily?: string
   isDir?: (n: T) => boolean
   categoryForNode?: (n: T) => CategoryKey | null
-  colorMode?: ColorMode
-  shading?: ShadeStyle
+  colorMode?: ColorMode    // 'folder-file' (default) | 'category'
+  shading?: ShadeStyle     // 'bevel' (default) | 'ridge'
   accentTags?: boolean
-  labelAlign?: LabelAlign  // 'top-left' (default) | 'center'
+  labelAlign?: LabelAlign  // 'center' (default) | 'top-left'
   animate?: boolean
 }
 

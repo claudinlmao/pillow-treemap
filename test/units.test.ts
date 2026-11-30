@@ -586,3 +586,28 @@ test('fitText truncates with an ellipsis to fit, never exceeds maxW', () => {
   assert.equal(fitText(m, 'abc', 3), '')
   assert.equal(fitText(m, 'abc', 0), '')
 })
+
+// ─── Defaults ─────────────────────────────────────────────────────────────────
+
+test('defaults: Mocha theme, folder/file two-tone, bevel, centred labels, no tags', () => {
+  const { ctx } = makeMockCtx()
+  const tm = new PillowTreemap<TreemapNode>(makeMockCanvas(ctx))
+  assert.equal(tm.getColorMode(), 'folder-file')
+  assert.equal(tm.getShading(), 'bevel')
+  assert.equal(tm.getLabelAlign(), 'center')
+  assert.equal(tm.getAccentTags(), false)
+  assert.equal(DEFAULT_THEME.name, 'Catppuccin Mocha')
+  tm.destroy()
+})
+
+test('explicit options still override every default', () => {
+  const { ctx } = makeMockCtx()
+  const tm = new PillowTreemap<TreemapNode>(makeMockCanvas(ctx), {
+    colorMode: 'category', shading: 'ridge', labelAlign: 'top-left', accentTags: true,
+  })
+  assert.equal(tm.getColorMode(), 'category')
+  assert.equal(tm.getShading(), 'ridge')
+  assert.equal(tm.getLabelAlign(), 'top-left')
+  assert.equal(tm.getAccentTags(), true)
+  tm.destroy()
+})

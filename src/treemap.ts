@@ -43,15 +43,15 @@ export interface TreemapNode {
 
 /**
  * How tiles are colored.
- * - `category`  — files by extension category, dirs by a depth-cycled palette (default).
- * - `folder-file` — disk-explorer two-tone: one color for all folders, one for all files.
+ * - `category`  — files by extension category, dirs by a depth-cycled palette.
+ * - `folder-file` — disk-explorer two-tone: one color for all folders, one for all files (default).
  */
 export type ColorMode = 'category' | 'folder-file'
 
 /**
  * Surface shading style.
- * - `ridge` — smooth per-pixel van Wijk pillow (default).
- * - `bevel` — crisp disk-explorer-style flat fill with lit/shadowed edges.
+ * - `ridge` — smooth per-pixel van Wijk pillow.
+ * - `bevel` — crisp disk-explorer-style flat fill with lit/shadowed edges (default).
  */
 export type ShadeStyle = 'ridge' | 'bevel'
 
@@ -69,13 +69,13 @@ export interface TreemapOptions<T extends TreemapNode = TreemapNode> {
   isDir?: (node: T) => boolean
   /** Map a node to a color category. Default: by filename extension. `null` → "other". */
   categoryForNode?: (node: T) => CategoryKey | null
-  /** Tile coloring scheme (default `category`). */
+  /** Tile coloring scheme (default `folder-file`). */
   colorMode?: ColorMode
-  /** Surface shading style (default `ridge`). */
+  /** Surface shading style (default `bevel`). */
   shading?: ShadeStyle
   /** In `folder-file` mode, paint a small per-category corner tag on file tiles (default false). */
   accentTags?: boolean
-  /** Leaf-tile label position: `top-left` (default) or `center` of the tile. */
+  /** Leaf-tile label position: `center` of the tile (default) or `top-left`. */
   labelAlign?: LabelAlign
   /** Animate fade-in on data change and the hover glow (default true). */
   animate?: boolean
@@ -192,10 +192,10 @@ export class PillowTreemap<T extends TreemapNode = TreemapNode> {
     this.geomScaled = { ...this.geom }
     this.isDir = options.isDir ?? ((n) => !!(n.children && n.children.length > 0))
     this.categoryOf = options.categoryForNode ?? ((n) => categoryForName(n.name))
-    this.colorMode = options.colorMode ?? 'category'
-    this.shading = options.shading ?? 'ridge'
+    this.colorMode = options.colorMode ?? 'folder-file'
+    this.shading = options.shading ?? 'bevel'
     this.accentTags = options.accentTags ?? false
-    this.labelAlign = options.labelAlign ?? 'top-left'
+    this.labelAlign = options.labelAlign ?? 'center'
     this.animate = options.animate ?? true
 
     this.applyTheme(options.theme ?? DEFAULT_THEME)
